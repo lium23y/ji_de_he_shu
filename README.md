@@ -37,6 +37,25 @@
 
 浏览器装 **篡改猴（Tampermonkey）** 或 **脚本猫**。二者只装一个，同时开会冲突。
 
+### 步骤 0：先把脚本文件下载到本地
+
+不要直接复制 GitHub 页面上的代码（会带行号、会截断）。用 Raw：
+
+**① 打开仓库首页，点脚本文件名**
+
+![仓库首页](img/08-repo-home.webp)
+
+红圈那行 `chaoxing-helper-deepseek.user.js` 是脚本本体，点它进文件页。
+
+**② 文件页右上角点「下载原始文件」图标**
+
+![下载原始文件](img/09-download-raw.webp)
+
+鼠标悬停在下载图标上会显示 `Download raw file`，点一下就把 `.user.js` 存到本地。
+也可以点旁边的 `Raw` 按钮，在打开的新页里 `Ctrl+S` 另存。
+
+下载下来的文件名应当就是 `chaoxing-helper-deepseek.user.js`，大小 **311,384 字节**。对不上说明下错或下断了。
+
 ### 步骤 1：确认扩展已启用
 
 打开 `edge://extensions`，找到「篡改猴」，开关要拨到**蓝色（开）**。
@@ -97,6 +116,8 @@ Tampermonkey 会跳到安装确认页，左边显示脚本名、作者、版本 
 | 代码默认模型 | `deepseek-v4.1-flash` | `DEEPSEEK_MODEL`，模型名留空就用它 |
 | DeepSeek 官方 | `https://api.deepseek.com` | 官方地址**没有**写进默认值，要用得自己填（已放行，填域名即可） |
 
+> ⚠️ **`deepseek-v4.1-flash` 不是官方模型名**，官方文档里没有这个名字，它大概率是中转站 tokenav.ai 自己的别名。所以**直连官方时必须显式填模型名**，不能留空。
+
 地址补全规则由 `resolveDeepSeekEndpoint` 负责，三种写法都能认：
 
 - 末尾带 `/chat/completions` → 原样用
@@ -105,15 +126,31 @@ Tampermonkey 会跳到安装确认页，左边显示脚本名、作者、版本 
 
 所以填官方时只写 `https://api.deepseek.com` 就够了，不用手打全路径。
 
+### 官方模型名（2026-12 现行）
+
+| 模型名 | 对应 | 状态 |
+|---|---|---|
+| `deepseek-flash` | V4.1 Flash | **现行，推荐** |
+| `deepseek-v4-pro` | V4 Pro 正式版 | 现行 |
+| `deepseek-v4-flash` | 兼容别名，路由到 V4.1 Flash | 可用，非正式名 |
+| `deepseek-chat` | 原 V3.2 | **2026-07-24 已停用** |
+| `deepseek-reasoner` | 原 V3.2 思考模式 | **2026-07-24 已停用** |
+
+依据：[DeepSeek API 更新日志](https://api-docs.deepseek.com/zh-cn/updates/)。2026-04-24 条目写明「deepseek-chat 与 deepseek-reasoner 将于三个月后（2026-07-24）停止使用」，2026-09-10 起官方推荐名为 `deepseek-flash`。
+
+**写 `deepseek-chat` 或 `deepseek-reasoner` 会直接报模型不存在（400/404）**，不是变慢，是完全不通。
+
 ### 两种填法
 
 **填法一：只用官方（推荐，最稳）**
 
 - 「模型接口地址」填：`https://api.deepseek.com`（只写域名，脚本自己补全路径）
-- 「模型名称」填：`deepseek-chat`（或 `deepseek-reasoner`）
+- 「模型名称」填：`deepseek-flash`（省钱快）或 `deepseek-v4-pro`（更强更贵）
 - 密钥框填：`sk-你的官方key`
 
-也可以把模型写进密钥串：`sk-你的官方key#deepseek-chat@https://api.deepseek.com`
+也可以把模型写进密钥串：`sk-你的官方key#deepseek-flash@https://api.deepseek.com`
+
+> 别写 `deepseek-chat` / `deepseek-reasoner`，这两个名字 2026-07-24 已停用，会直接报模型不存在。
 
 **填法二：用内置中转站**
 
@@ -127,9 +164,9 @@ Tampermonkey 会跳到安装确认页，左边显示脚本名、作者、版本 
 sk-<key>#<模型名>@<接口地址>
 ```
 
-例：`sk-abcdef1234#deepseek-reasoner@https://example.com/v1`
+例：`sk-abcdef1234#deepseek-flash@https://api.deepseek.com`
 
-规则：`#` 前是 key，`#` 与 `@` 之间是模型名，`@` 后是接口地址。地址写域名或带 `/v1` 都行，脚本会自动补成 `/v1/chat/completions`。
+注意是 `#`，不是 `.`。规则：`#` 前是 key，`#` 与 `@` 之间是模型名，`@` 后是接口地址。地址写域名或带 `/v1` 都行，脚本会自动补成 `/v1/chat/completions`。
 
 ### 关于别的中转站
 
@@ -150,6 +187,15 @@ sk-<key>#<模型名>@<接口地址>
 ---
 
 ## 五、基础使用
+
+### 从哪打开
+
+脚本从仓库下载后，装进篡改猴即可。日常入口：
+
+- 学习通：`https://mooc1.chaoxing.com` 或学校自建的 `*.chaoxing.com` 域名
+- 智慧树：`https://www.zhihuishu.com`
+
+**装好先刷新一次页面**，脚本只在页面加载时注入，不刷新看不到面板。
 
 ### 只有进课程才出面板
 
@@ -220,6 +266,19 @@ sk-<key>#<模型名>@<接口地址>
 ## 七、边界
 
 - 脚本会向配置的模型接口与题库接口发请求，题库卡密、模型密钥都存在浏览器本地，不上传第三方
-- 上游与本地代码均遵循 MIT，上游版权归 isMobile
+- 上游与本地代码均遵循 MIT，上游版权归 isMobile，完整许可原文见 [LICENSE](LICENSE)
 - 请勿在公开场合贴自己的密钥
 - 视频倍速调高有被平台判异常的风险，自行权衡
+
+## 八、已知的公开暴露项
+
+本仓库为 Public，以下内容会被 GitHub 代码搜索索引，均为**上游脚本原样自带**，非本地新增：
+
+| 项 | 内容 | 说明 |
+|---|---|---|
+| 裸 IP | `62.234.36.191` | 上游 `@connect` 里的题库服务器 |
+| 通配放行 | `// @connect      *` | 上游自带，允许连接任意域名 |
+| 第三方域名 | `api.tikuhai.com`、`search.tikuhai.com` | 题库接口 |
+| 新增域名 | `www.tokenav.ai` | 本版新增的默认 DeepSeek 中转站 |
+
+删掉裸 IP 或通配行可能影响题库功能，故保持原样。
